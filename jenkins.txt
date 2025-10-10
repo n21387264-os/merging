@@ -1,0 +1,39 @@
+pipeline {
+    agent any // Specifies that the pipeline can run on any available agent
+
+    stages {
+        stage('Build') { // Defines a stage named 'Build'
+            steps {
+                echo 'Building the project...' // Prints a message to the console
+                sh 'mvn clean install' // Executes a shell command (e.g., Maven build)
+            }
+        }
+
+        stage('Test') { // Defines a stage named 'Test'
+            steps {
+                echo 'Running tests...'
+                sh 'mvn test' // Executes tests
+                junit 'target/surefire-reports/**/*.xml' // Archives JUnit test results
+            }
+        }
+
+        stage('Deploy') { // Defines a stage named 'Deploy'
+            steps {
+                echo 'Deploying the application...'
+                sh 'scp -r target/*.jar user@remotehost:/opt/app' // Deploys the application
+            }
+        }
+    }
+
+    post { // Defines actions to be performed after the pipeline finishes
+        always {
+            echo 'Pipeline finished.'
+        }
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed.'
+        }
+    }
+}
